@@ -1,0 +1,10 @@
+entsoe-py
+pandas
+numpy
+lightgbm
+scikit-learn
+matplotlib
+python-dotenv
+pyyaml
+holidays
+anthropic

@@ -1,0 +1,17 @@
+# Ingestion configuration for ENTSO-E pulls (DE_LU)
+country_code: DE_LU
+
+# Pull window. `years` is used when start/end are null; otherwise explicit dates win.
+# Dates are interpreted in Europe/Brussels (the entsoe-py native timezone).
+years: 2
+start: null            # e.g. "2023-01-01"
+end: null              # e.g. "2025-01-01"  (defaults to today)
+
+# Local cache for raw API pulls so we don't re-hit ENTSO-E.
+cache_dir: data/cache
+raw_dir: data/raw
+
+# Internal join timezone. Series are pulled tz-aware (Europe/Brussels) and
+# converted to UTC for joining; outputs keep a Europe/Brussels view too.
+join_tz: UTC
+market_tz: Europe/Brussels

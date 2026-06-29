@@ -1,0 +1,178 @@
+{
+  "timestamp": "20260629T201056_842968",
+  "model": "claude-sonnet-4-6",
+  "attempt": 1,
+  "prompt": "You are a data-quality engineer for a European power-market model.\nThe dataset is hourly German (DE_LU) day-ahead market data: day-ahead electricity\nprice and the day-ahead FORECASTS of load, wind, and solar generation. The index is\na tz-aware hourly UTC timestamp.\n\nGiven the schema, summary statistics, and sample rows below, propose a set of\nvalidation rules that would catch data-quality problems (impossible values, unit\nerrors, missingness, broken ordering) BEFORE the data is used for modelling.\n\nReturn ONLY a JSON array (no prose, no markdown fences). Each element must be:\n{\n  \"name\":     \"<short_snake_case_id>\",\n  \"column\":   \"<one of the dataset columns, or 'index'>\",\n  \"type\":     \"range\" | \"non_null\" | \"monotonic\" | \"custom\",\n  \"params\":   <object, depends on type>,\n  \"severity\": \"error\" | \"warning\" | \"info\"\n}\n\nParams by type:\n  - range:     {\"min\": <number>, \"max\": <number>}  -> flags rows outside [min, max]\n  - non_null:  {}                                  -> flags null rows\n  - monotonic: {\"direction\": \"increasing\"|\"decreasing\"} -> checks the column/index ordering\n  - custom:    {\"condition\": \"<pandas eval expression that is TRUE for VALID rows>\"}\n               e.g. \"wind_forecast + solar_forecast <= load_forecast * 2\"\n               Only reference dataset column names; flags rows where the condition is False.\n\nUse the units and statistics to choose realistic bounds (e.g. EPEX price limits are\nabout -500..4000 EUR/MWh; German installed capacity is wind ~70 GW, solar ~90 GW).\nPropose 6-12 rules covering all columns. Output the JSON array only.\n\nDATASET SUMMARY:\n{\n  \"n_rows\": 17520,\n  \"index_name\": \"utc_timestamp (tz-aware, hourly)\",\n  \"schema\": [\n    {\n      \"column\": \"price\",\n      \"dtype\": \"float64\",\n      \"unit\": \"EUR/MWh\"\n    },\n    {\n      \"column\": \"load_forecast\",\n      \"dtype\": \"float64\",\n      \"unit\": \"MW\"\n    },\n    {\n      \"column\": \"wind_forecast\",\n      \"dtype\": \"float64\",\n      \"unit\": \"MW\"\n    },\n    {\n      \"column\": \"solar_forecast\",\n      \"dtype\": \"float64\",\n      \"unit\": \"MW\"\n    }\n  ],\n  \"summary_stats\": {\n    \"price\": {\n      \"count\": 17519,\n      \"nulls\": 1,\n      \"min\": -499.0,\n      \"p01\": -21.267,\n      \"median\": 95.0,\n      \"p99\": 250.018,\n      \"max\": 936.28,\n      \"mean\": 91.347,\n      \"std\": 56.98\n    },\n    \"load_forecast\": {\n      \"count\": 17519,\n      \"nulls\": 1,\n      \"min\": 33769.757,\n      \"p01\": 37363.926,\n      \"median\": 53675.784,\n      \"p99\": 71900.707,\n      \"max\": 74585.987,\n      \"mean\": 53979.059,\n      \"std\": 8843.75\n    },\n    \"wind_forecast\": {\n      \"count\": 17520,\n      \"nulls\": 0,\n      \"min\": 248.227,\n      \"p01\": 999.691,\n      \"median\": 12366.465,\n      \"p99\": 44771.103,\n      \"max\": 52510.437,\n      \"mean\": 15043.767,\n      \"std\": 10849.395\n    },\n    \"solar_forecast\": {\n      \"count\": 17520,\n      \"nulls\": 0,\n      \"min\": 0.0,\n      \"p01\": 0.0,\n      \"median\": 329.974,\n      \"p99\": 46598.288,\n      \"max\": 56908.071,\n      \"mean\": 8532.462,\n      \"std\": 12793.509\n    }\n  },\n  \"sample_rows\": [\n    {\n      \"utc_timestamp\": \"2024-06-28 22:00:00+00:00\",\n      \"price\": 110.4,\n      \"load_forecast\": 42885.92,\n      \"wind_forecast\": 4631.84,\n      \"solar_forecast\": 0.0\n    },\n    {\n      \"utc_timestamp\": \"2024-06-28 23:00:00+00:00\",\n      \"price\": 109.91,\n      \"load_forecast\": 41296.22,\n      \"wind_forecast\": 3734.57,\n      \"solar_forecast\": 0.0\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 00:00:00+00:00\",\n      \"price\": 109.89,\n      \"load_forecast\": 40200.78,\n      \"wind_forecast\": 3179.27,\n      \"solar_forecast\": 0.0\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 01:00:00+00:00\",\n      \"price\": 109.56,\n      \"load_forecast\": 39676.48,\n      \"wind_forecast\": 2815.82,\n      \"solar_forecast\": 0.0\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 02:00:00+00:00\",\n      \"price\": 108.09,\n      \"load_forecast\": 40061.07,\n      \"wind_forecast\": 2659.08,\n      \"solar_forecast\": 2.03\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 03:00:00+00:00\",\n      \"price\": 103.07,\n      \"load_forecast\": 39903.59,\n      \"wind_forecast\": 2640.58,\n      \"solar_forecast\": 413.4\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 04:00:00+00:00\",\n      \"price\": 96.62,\n      \"load_forecast\": 41421.66,\n      \"wind_forecast\": 2679.19,\n      \"solar_forecast\": 3620.92\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 05:00:00+00:00\",\n      \"price\": 84.14,\n      \"load_forecast\": 44903.57,\n      \"wind_forecast\": 2498.8,\n      \"solar_forecast\": 10422.35\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 06:00:00+00:00\",\n      \"price\": 66.91,\n      \"load_forecast\": 47771.91,\n      \"wind_forecast\": 2068.76,\n      \"solar_forecast\": 19771.87\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 07:00:00+00:00\",\n      \"price\": 29.58,\n      \"load_forecast\": 50244.43,\n      \"wind_forecast\": 1693.22,\n      \"solar_forecast\": 29659.21\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 08:00:00+00:00\",\n      \"price\": 5.04,\n      \"load_forecast\": 51629.6,\n      \"wind_forecast\": 1488.81,\n      \"solar_forecast\": 37606.16\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 09:00:00+00:00\",\n      \"price\": 0.04,\n      \"load_forecast\": 52425.88,\n      \"wind_forecast\": 1280.8,\n      \"solar_forecast\": 42590.03\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 10:00:00+00:00\",\n      \"price\": -0.02,\n      \"load_forecast\": 52403.26,\n      \"wind_forecast\": 1090.88,\n      \"solar_forecast\": 45005.0\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 11:00:00+00:00\",\n      \"price\": -0.23,\n      \"load_forecast\": 51115.0,\n      \"wind_forecast\": 925.39,\n      \"solar_forecast\": 45056.52\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 12:00:00+00:00\",\n      \"price\": -0.08,\n      \"load_forecast\": 50096.46,\n      \"wind_forecast\": 867.59,\n      \"solar_forecast\": 42608.26\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 13:00:00+00:00\",\n      \"price\": 1.3,\n      \"load_forecast\": 49370.76,\n      \"wind_forecast\": 906.35,\n      \"solar_forecast\": 37916.73\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 14:00:00+00:00\",\n      \"price\": 11.91,\n      \"load_forecast\": 49276.61,\n      \"wind_forecast\": 1164.19,\n      \"solar_forecast\": 30856.42\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 15:00:00+00:00\",\n      \"price\": 69.51,\n      \"load_forecast\": 49673.52,\n      \"wind_forecast\": 1656.23,\n      \"solar_forecast\": 21986.36\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 16:00:00+00:00\",\n      \"price\": 104.3,\n      \"load_forecast\": 49825.9,\n      \"wind_forecast\": 2507.92,\n      \"solar_forecast\": 13126.07\n    },\n    {\n      \"utc_timestamp\": \"2024-06-29 17:00:00+00:00\",\n      \"price\": 126.93,\n      \"load_forecast\": 48502.02,\n      \"wind_forecast\": 3927.04,\n      \"solar_forecast\": 6283.84\n    }\n  ]\n}\n",
+  "raw_response": "[\n  {\n    \"name\": \"index_non_null\",\n    \"column\": \"index\",\n    \"type\": \"non_null\",\n    \"params\": {},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"index_strictly_increasing\",\n    \"column\": \"index\",\n    \"type\": \"monotonic\",\n    \"params\": {\"direction\": \"increasing\"},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"price_non_null\",\n    \"column\": \"price\",\n    \"type\": \"non_null\",\n    \"params\": {},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"price_range\",\n    \"column\": \"price\",\n    \"type\": \"range\",\n    \"params\": {\"min\": -500, \"max\": 4000},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"price_extreme_positive_warning\",\n    \"column\": \"price\",\n    \"type\": \"range\",\n    \"params\": {\"min\": -500, \"max\": 1500},\n    \"severity\": \"warning\"\n  },\n  {\n    \"name\": \"load_forecast_non_null\",\n    \"column\": \"load_forecast\",\n    \"type\": \"non_null\",\n    \"params\": {},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"load_forecast_range\",\n    \"column\": \"load_forecast\",\n    \"type\": \"range\",\n    \"params\": {\"min\": 15000, \"max\": 100000},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"wind_forecast_non_null\",\n    \"column\": \"wind_forecast\",\n    \"type\": \"non_null\",\n    \"params\": {},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"wind_forecast_range\",\n    \"column\": \"wind_forecast\",\n    \"type\": \"range\",\n    \"params\": {\"min\": 0, \"max\": 70000},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"solar_forecast_non_null\",\n    \"column\": \"solar_forecast\",\n    \"type\": \"non_null\",\n    \"params\": {},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"solar_forecast_range\",\n    \"column\": \"solar_forecast\",\n    \"type\": \"range\",\n    \"params\": {\"min\": 0, \"max\": 90000},\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"renewables_not_exceeding_plausible_load_multiple\",\n    \"column\": \"load_forecast\",\n    \"type\": \"custom\",\n    \"params\": {\n      \"condition\": \"wind_forecast + solar_forecast <= load_forecast * 3\"\n    },\n    \"severity\": \"warning\"\n  },\n  {\n    \"name\": \"wind_solar_combined_below_installed_capacity\",\n    \"column\": \"wind_forecast\",\n    \"type\": \"custom\",\n    \"params\": {\n      \"condition\": \"wind_forecast + solar_forecast <= 160000\"\n    },\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"solar_zero_or_positive\",\n    \"column\": \"solar_forecast\",\n    \"type\": \"custom\",\n    \"params\": {\n      \"condition\": \"solar_forecast >= 0\"\n    },\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"wind_positive\",\n    \"column\": \"wind_forecast\",\n    \"type\": \"custom\",\n    \"params\": {\n      \"condition\": \"wind_forecast >= 0\"\n    },\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"load_positive\",\n    \"column\": \"load_forecast\",\n    \"type\": \"custom\",\n    \"params\": {\n      \"condition\": \"load_forecast > 0\"\n    },\n    \"severity\": \"error\"\n  },\n  {\n    \"name\": \"price_extreme_negative_warning\",\n    \"column\": \"price\",\n    \"type\": \"custom\",\n    \"params\": {\n      \"condition\": \"price >= -200\"\n    },\n    \"severity\": \"warning\"\n  },\n  {\n    \"name\": \"solar_unit_sanity_not_gwh_scale\",\n    \"column\": \"solar_forecast\",\n    \"type\": \"range\",\n    \"params\": {\"min\": 0, \"max\": 60000},\n    \"severity\": \"warning\"\n  },\n  {\n    \"name\": \"load_unit_sanity_not_gwh_scale\",\n    \"column\": \"load_forecast\",\n    \"type\": \"range\",\n    \"params\": {\"min\": 20000, \"max\": 90000},\n    \"severity\": \"warning\"\n  }\n]",
+  "parsed_rules": [
+    {
+      "name": "index_non_null",
+      "column": "index",
+      "type": "non_null",
+      "params": {},
+      "severity": "error"
+    },
+    {
+      "name": "index_strictly_increasing",
+      "column": "index",
+      "type": "monotonic",
+      "params": {
+        "direction": "increasing"
+      },
+      "severity": "error"
+    },
+    {
+      "name": "price_non_null",
+      "column": "price",
+      "type": "non_null",
+      "params": {},
+      "severity": "error"
+    },
+    {
+      "name": "price_range",
+      "column": "price",
+      "type": "range",
+      "params": {
+        "min": -500,
+        "max": 4000
+      },
+      "severity": "error"
+    },
+    {
+      "name": "price_extreme_positive_warning",
+      "column": "price",
+      "type": "range",
+      "params": {
+        "min": -500,
+        "max": 1500
+      },
+      "severity": "warning"
+    },
+    {
+      "name": "load_forecast_non_null",
+      "column": "load_forecast",
+      "type": "non_null",
+      "params": {},
+      "severity": "error"
+    },
+    {
+      "name": "load_forecast_range",
+      "column": "load_forecast",
+      "type": "range",
+      "params": {
+        "min": 15000,
+        "max": 100000
+      },
+      "severity": "error"
+    },
+    {
+      "name": "wind_forecast_non_null",
+      "column": "wind_forecast",
+      "type": "non_null",
+      "params": {},
+      "severity": "error"
+    },
+    {
+      "name": "wind_forecast_range",
+      "column": "wind_forecast",
+      "type": "range",
+      "params": {
+        "min": 0,
+        "max": 70000
+      },
+      "severity": "error"
+    },
+    {
+      "name": "solar_forecast_non_null",
+      "column": "solar_forecast",
+      "type": "non_null",
+      "params": {},
+      "severity": "error"
+    },
+    {
+      "name": "solar_forecast_range",
+      "column": "solar_forecast",
+      "type": "range",
+      "params": {
+        "min": 0,
+        "max": 90000
+      },
+      "severity": "error"
+    },
+    {
+      "name": "renewables_not_exceeding_plausible_load_multiple",
+      "column": "load_forecast",
+      "type": "custom",
+      "params": {
+        "condition": "wind_forecast + solar_forecast <= load_forecast * 3"
+      },
+      "severity": "warning"
+    },
+    {
+      "name": "wind_solar_combined_below_installed_capacity",
+      "column": "wind_forecast",
+      "type": "custom",
+      "params": {
+        "condition": "wind_forecast + solar_forecast <= 160000"
+      },
+      "severity": "error"
+    },
+    {
+      "name": "solar_zero_or_positive",
+      "column": "solar_forecast",
+      "type": "custom",
+      "params": {
+        "condition": "solar_forecast >= 0"
+      },
+      "severity": "error"
+    },
+    {
+      "name": "wind_positive",
+      "column": "wind_forecast",
+      "type": "custom",
+      "params": {
+        "condition": "wind_forecast >= 0"
+      },
+      "severity": "error"
+    },
+    {
+      "name": "load_positive",
+      "column": "load_forecast",
+      "type": "custom",
+      "params": {
+        "condition": "load_forecast > 0"
+      },
+      "severity": "error"
+    },
+    {
+      "name": "price_extreme_negative_warning",
+      "column": "price",
+      "type": "custom",
+      "params": {
+        "condition": "price >= -200"
+      },
+      "severity": "warning"
+    },
+    {
+      "name": "solar_unit_sanity_not_gwh_scale",
+      "column": "solar_forecast",
+      "type": "range",
+      "params": {
+        "min": 0,
+        "max": 60000
+      },
+      "severity": "warning"
+    },
+    {
+      "name": "load_unit_sanity_not_gwh_scale",
+      "column": "load_forecast",
+      "type": "range",
+      "params": {
+        "min": 20000,
+        "max": 90000
+      },
+      "severity": "warning"
+    }
+  ],
+  "error": null
+}
